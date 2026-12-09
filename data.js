@@ -1,4 +1,4 @@
-const STORAGE_KEY = "wargabersih_rt05_v1";
+const STORAGE_KEY = "wargabersih_rt05_v2";
 
 function makeSampleSvgPhoto(title, subtitle, bg = "#059669") {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="300" viewBox="0 0 480 300">
@@ -87,6 +87,30 @@ const DEFAULT_DATA = {
       blok: "Blok C",
       houseNumber: "08",
       familyRole: "Kepala Keluarga"
+    },
+    {
+      id: "u-fiqram",
+      username: "fiqram",
+      password: "123",
+      role: "warga",
+      name: "Muhammad fiqram",
+      phone: "081200000207",
+      kk: "8040240207",
+      blok: "Blok A",
+      houseNumber: "02",
+      familyRole: "Kepala Keluarga"
+    },
+    {
+      id: "u-salzabil",
+      username: "salzabil",
+      password: "123",
+      role: "warga",
+      name: "Salzabil Arrafi",
+      phone: "081200000095",
+      kk: "804024095",
+      blok: "Blok B",
+      houseNumber: "03",
+      familyRole: "Perwakilan Keluarga"
     }
   ],
   schedules: [
@@ -190,6 +214,26 @@ const DEFAULT_DATA = {
       status: "Menunggu Verifikasi",
       proofDataUrl: makeSampleSvgPhoto("BUKTI QRIS", "Andi Pratama — Rp 35.000 (GoPay)", "#059669"),
       paidAt: "2026-12-08 19:10"
+    },
+    {
+      id: "pay-4",
+      userId: "u-fiqram",
+      month: "Desember 2026",
+      amount: 35000,
+      method: "E-Wallet / QRIS",
+      status: "Lunas",
+      proofDataUrl: makeSampleSvgPhoto("BUKTI QRIS", "Muhammad fiqram — Rp 35.000", "#059669"),
+      paidAt: "2026-12-09 10:00"
+    },
+    {
+      id: "pay-5",
+      userId: "u-salzabil",
+      month: "Desember 2026",
+      amount: 35000,
+      method: "Transfer Bank",
+      status: "Belum Lunas",
+      proofDataUrl: "",
+      paidAt: ""
     }
   ],
   complaints: [
