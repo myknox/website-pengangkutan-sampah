@@ -207,7 +207,7 @@ function getMenuForRole(role) {
   if (role === "admin") {
     return [
       { id: "dashboard", label: "Beranda Admin", sub: "Ringkasan operasional RT & laporan" },
-      { id: "users", label: "Data Warga & Pengguna", sub: "Kelola akun warga, KK, blok & petugas" },
+      { id: "users", label: "Data Warga & Pengguna", sub: "Kelola akun warga, KK/NIM, blok & petugas" },
       { id: "schedules", label: "Jadwal & Rute", sub: "Atur jadwal, petugas, kendaraan & pengingat" },
       { id: "collections", label: "Pantau Pengangkutan", sub: "Status pengangkutan per blok & foto bukti" },
       { id: "payments", label: "Pembayaran Langganan", sub: "Harga iuran, status lunas & verifikasi", badge: pendingPayments },
@@ -229,7 +229,7 @@ function getMenuForRole(role) {
     { id: "payments", label: "Bayar Langganan", sub: "Transfer Bank / E-Wallet QRIS & bukti bayar" },
     { id: "complaints", label: "Pengaduan & Layanan", sub: "Lapor bug web atau kinerja petugas" },
     { id: "announcements", label: "Pengumuman & Notif", sub: "Notifikasi perubahan jadwal dari RT" },
-    { id: "profile", label: "Profil & Data KK", sub: "Kelola No. KK, blok, no. rumah & kontak" }
+    { id: "profile", label: "Profil & Data KK / NIM", sub: "Kelola No. KK/NIM, blok, no. rumah & kontak" }
   ];
 }
 
@@ -465,7 +465,7 @@ function renderDashboard(container) {
       <div class="stat-card">
         <div class="stat-label">Alamat Terdaftar</div>
         <div class="stat-value" style="font-size:1.3rem;">${escapeHtml(currentUser.blok)} No. ${escapeHtml(currentUser.houseNumber)}</div>
-        <div class="stat-hint">No. KK: ${escapeHtml(currentUser.kk)}</div>
+        <div class="stat-hint">No. KK / NIM: ${escapeHtml(currentUser.kk)}</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Status Langganan (${escapeHtml(state.currentMonth)})</div>
@@ -521,7 +521,7 @@ function renderDashboard(container) {
         <div class="list-stack">
           <button class="btn btn-primary btn-full" onclick="navigateTo('payments')">Bayar Langganan (${formatRupiah(state.subscriptionPrice)})</button>
           <button class="btn btn-outline btn-full" onclick="navigateTo('complaints')">Ajukan Keluhan (Bug Web / Kinerja Petugas)</button>
-          <button class="btn btn-outline btn-full" onclick="navigateTo('profile')">Ubah Profil &amp; Data KK</button>
+          <button class="btn btn-outline btn-full" onclick="navigateTo('profile')">Ubah Profil &amp; Data KK / NIM</button>
         </div>
       </div>
     </div>
@@ -544,7 +544,7 @@ function renderUsersPage(container) {
       <div class="card-header">
         <div>
           <div class="card-title">Manajemen Data Warga</div>
-          <div class="card-sub">Nama, Nomor HP, Kepala/Perwakilan Keluarga, No. KK, Blok &amp; No. Rumah</div>
+          <div class="card-sub">Nama, Nomor HP, Kepala/Perwakilan Keluarga, No. KK/NIM, Blok &amp; No. Rumah</div>
         </div>
         <button class="btn btn-primary btn-sm" id="add-user-btn">+ Tambah Warga / Petugas</button>
       </div>
@@ -554,7 +554,7 @@ function renderUsersPage(container) {
             <tr>
               <th>Nama &amp; Peran Keluarga</th>
               <th>No. HP</th>
-              <th>No. Induk KK</th>
+              <th>No. KK / NIM</th>
               <th>Blok &amp; No. Rumah</th>
               <th>Aksi</th>
             </tr>
@@ -649,8 +649,8 @@ function openUserModal(userId) {
       <div id="mu-warga-box" class="${user && user.role === "petugas" ? "hidden" : ""}">
         <div class="form-row">
           <div class="form-group">
-            <label>Nomor Induk KK</label>
-            <input type="text" id="mu-kk" value="${escapeHtml(user ? user.kk : "")}" />
+            <label>Nomor Induk KK / NIM</label>
+            <input type="text" id="mu-kk" value="${escapeHtml(user ? user.kk : "")}" placeholder="Masukkan NIM atau No. KK" />
           </div>
           <div class="form-group">
             <label>Status dalam Keluarga</label>
@@ -1497,7 +1497,7 @@ function renderProfilePage(container) {
       <div class="card-header">
         <div>
           <div class="card-title">Profil Warga &amp; Data Keluarga</div>
-          <div class="card-sub">Kelola Nomor Induk KK, Blok Rumah, Nomor Rumah, dan Kontak</div>
+          <div class="card-sub">Kelola Nomor Induk KK / NIM, Blok Rumah, Nomor Rumah, dan Kontak</div>
         </div>
       </div>
       <form id="profile-form">
@@ -1513,8 +1513,8 @@ function renderProfilePage(container) {
         </div>
         <div class="form-row">
           <div class="form-group">
-            <label>Nomor Induk KK</label>
-            <input type="text" id="pr-kk" value="${escapeHtml(currentUser.kk)}" required />
+            <label>Nomor Induk KK / NIM</label>
+            <input type="text" id="pr-kk" value="${escapeHtml(currentUser.kk)}" placeholder="Masukkan NIM atau No. KK" required />
           </div>
           <div class="form-group">
             <label>Status dalam Keluarga</label>
