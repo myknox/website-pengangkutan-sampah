@@ -1,4 +1,6 @@
 const STORAGE_KEY = "wargabersih_rt05_v2";
+const FIREBASE_DB_URL = "https://pengangkutan-sampah-warga-default-rtdb.asia-southeast1.firebasedatabase.app";
+const CLOUD_ENDPOINT = `${FIREBASE_DB_URL}/wargabersih_state.json`;
 
 function makeSampleSvgPhoto(title, subtitle, bg = "#059669") {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="300" viewBox="0 0 480 300">
@@ -278,6 +280,21 @@ const DEFAULT_DATA = {
   ]
 };
 
+function normalizeState(raw) {
+  const base = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  if (!raw || typeof raw !== "object") return base;
+  return {
+    subscriptionPrice: Number(raw.subscriptionPrice) || base.subscriptionPrice,
+    currentMonth: raw.currentMonth || base.currentMonth,
+    users: Array.isArray(raw.users) && raw.users.length ? raw.users : base.users,
+    schedules: Array.isArray(raw.schedules) ? raw.schedules : base.schedules,
+    collectionLogs: Array.isArray(raw.collectionLogs) ? raw.collectionLogs : [],
+    payments: Array.isArray(raw.payments) ? raw.payments : [],
+    complaints: Array.isArray(raw.complaints) ? raw.complaints : [],
+    announcements: Array.isArray(raw.announcements) ? raw.announcements : []
+  };
+}
+
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -286,18 +303,51 @@ function loadState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(copy));
       return copy;
     }
-    return JSON.parse(raw);
+    return normalizeState(JSON.parse(raw));
   } catch (e) {
     return JSON.parse(JSON.stringify(DEFAULT_DATA));
   }
 }
 
-function saveState(state) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+async function syncFromCloud() {
+  try {
+    const res = await fetch(CLOUD_ENDPOINT, { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const cloudData = await res.json();
+    if (!cloudData) {
+      const initial = loadState();
+      await pushToCloud(initial);
+      return { ok: true, state: initial };
+    }
+    const normalized = normalizeState(cloudData);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+    return { ok: true, state: normalized };
+  } catch (err) {
+    return { ok: false, state: loadState(), error: err.message };
+  }
+}
+
+async function pushToCloud(nextState) {
+  try {
+    const res = await fetch(CLOUD_ENDPOINT, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(nextState)
+    });
+    return res.ok;
+  } catch (err) {
+    return false;
+  }
+}
+
+function saveState(nextState) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+  pushToCloud(nextState);
 }
 
 function resetDemoState() {
   const copy = JSON.parse(JSON.stringify(DEFAULT_DATA));
   localStorage.setItem(STORAGE_KEY, JSON.stringify(copy));
+  pushToCloud(copy);
   return copy;
 }

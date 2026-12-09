@@ -53,7 +53,21 @@ function statusBadge(status) {
 function readImageAsDataUrl(file, callback) {
   if (!file) return callback("");
   const reader = new FileReader();
-  reader.onload = (e) => callback(e.target.result);
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      const maxW = 800;
+      const scale = img.width > maxW ? maxW / img.width : 1;
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      callback(canvas.toDataURL("image/jpeg", 0.72));
+    };
+    img.onerror = () => callback(e.target.result);
+    img.src = e.target.result;
+  };
   reader.readAsDataURL(file);
 }
 
@@ -1628,8 +1642,32 @@ function renderProfilePage(container) {
   });
 }
 
+async function refreshCloudData(silent = true) {
+  const label = document.getElementById("cloud-sync-label");
+  if (label && !silent) label.textContent = "Sync...";
+  const res = await syncFromCloud();
+  if (res.ok) {
+    state = res.state;
+    if (currentUser) {
+      const updated = getUserById(currentUser.id);
+      if (updated) currentUser = updated;
+      const activeTag = document.activeElement ? document.activeElement.tagName : "";
+      const modalOpen = !document.getElementById("modal-overlay").classList.contains("hidden");
+      if (!silent || (!modalOpen && !["INPUT", "TEXTAREA", "SELECT"].includes(activeTag))) {
+        renderShell();
+        renderPage();
+      }
+    }
+    if (label) label.textContent = "Online";
+    if (!silent) showToast("Data terbaru berhasil disinkronkan dari server!");
+  } else {
+    if (label) label.textContent = "Offline";
+    if (!silent) showToast("Gagal menyinkronkan dengan server, memakai data lokal.");
+  }
+}
+
 // ---------- BOOTSTRAP ----------
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
   initAuth();
 
   document.getElementById("logout-btn").addEventListener("click", logoutUser);
@@ -1649,9 +1687,19 @@ document.addEventListener("DOMContentLoaded", () => {
     navigateTo("announcements");
   });
 
+  const syncBtn = document.getElementById("cloud-sync-btn");
+  if (syncBtn) {
+    syncBtn.addEventListener("click", () => refreshCloudData(false));
+  }
+
   const savedUid = localStorage.getItem(SESSION_KEY);
   if (savedUid) {
     const user = getUserById(savedUid);
     if (user) loginUser(user);
   }
+
+  await refreshCloudData(true);
+  setInterval(() => {
+    if (currentUser) refreshCloudData(true);
+  }, 12000);
 });
