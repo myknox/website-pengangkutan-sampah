@@ -226,6 +226,7 @@ function getMenuForRole(role) {
       { id: "collections", label: "Pantau Pengangkutan", sub: "Status pengangkutan per blok & foto bukti" },
       { id: "payments", label: "Pembayaran Langganan", sub: "Harga iuran, status lunas & verifikasi", badge: pendingPayments },
       { id: "complaints", label: "Pengaduan Warga", sub: "Tanggapi keluhan web (bug) & kinerja petugas", badge: pendingComplaints },
+      { id: "chat", label: "Chat Warga", sub: "Grup obrolan & kirim gambar seperti WhatsApp" },
       { id: "announcements", label: "Pengumuman & Jadwal", sub: "Notifikasi perubahan jadwal untuk warga & RT" }
     ];
   }
@@ -234,6 +235,7 @@ function getMenuForRole(role) {
       { id: "dashboard", label: "Beranda Petugas", sub: "Tugas pengangkutan hari ini" },
       { id: "collections", label: "Catat Pengangkutan", sub: "Update status per blok & unggah foto bukti" },
       { id: "schedules", label: "Jadwal & Rute Saya", sub: "Daftar blok & kendaraan yang ditugaskan" },
+      { id: "chat", label: "Chat Warga", sub: "Grup obrolan & kirim gambar seperti WhatsApp" },
       { id: "announcements", label: "Pengumuman", sub: "Informasi & perubahan jadwal terbaru" }
     ];
   }
@@ -242,6 +244,7 @@ function getMenuForRole(role) {
     { id: "schedules", label: "Jadwal & Status Blok", sub: "Cek jadwal & bukti pengangkutan petugas" },
     { id: "payments", label: "Bayar Langganan", sub: "Transfer Bank / E-Wallet QRIS & bukti bayar" },
     { id: "complaints", label: "Pengaduan & Layanan", sub: "Lapor bug web atau kinerja petugas" },
+    { id: "chat", label: "Chat Warga", sub: "Grup obrolan & kirim gambar seperti WhatsApp" },
     { id: "announcements", label: "Pengumuman & Notif", sub: "Notifikasi perubahan jadwal dari RT" },
     { id: "profile", label: "Profil & Data KK / NIM", sub: "Kelola No. KK/NIM, blok, no. rumah & kontak" }
   ];
@@ -299,6 +302,7 @@ function getNavIconSvg(id) {
     payments: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>`,
     complaints: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
     announcements: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`,
+    chat: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`,
     menu: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>`
   };
   return icons[id] || icons.dashboard;
@@ -316,13 +320,14 @@ function renderMobileBottomNav(menu) {
     payments: "Bayar",
     complaints: "Aduan",
     announcements: "Info",
+    chat: "Chat",
     profile: "Profil"
   };
 
   let quickIds = [];
-  if (currentUser.role === "admin") quickIds = ["dashboard", "users", "collections", "payments"];
-  else if (currentUser.role === "petugas") quickIds = ["dashboard", "collections", "schedules", "announcements"];
-  else quickIds = ["dashboard", "schedules", "payments", "complaints"];
+  if (currentUser.role === "admin") quickIds = ["dashboard", "users", "collections", "chat"];
+  else if (currentUser.role === "petugas") quickIds = ["dashboard", "collections", "schedules", "chat"];
+  else quickIds = ["dashboard", "schedules", "payments", "chat"];
 
   const items = quickIds
     .map((id) => menu.find((m) => m.id === id))
@@ -375,6 +380,7 @@ function renderPage() {
   if (currentPage === "payments") return renderPaymentsPage(container);
   if (currentPage === "complaints") return renderComplaintsPage(container);
   if (currentPage === "announcements") return renderAnnouncementsPage(container);
+  if (currentPage === "chat") return renderChatPage(container);
   if (currentPage === "profile") return renderProfilePage(container);
 }
 
@@ -1642,6 +1648,139 @@ function renderProfilePage(container) {
   });
 }
 
+// ---------- CHAT WARGA (WHATSAPP STYLE) ----------
+let pendingChatImage = "";
+
+function buildChatMessagesHtml() {
+  const msgs = state.chatMessages || [];
+  if (!msgs.length) {
+    return `<div style="text-align:center;color:var(--text-muted);font-size:0.85rem;margin:auto;">Belum ada pesan. Mulai obrolan grup warga!</div>`;
+  }
+  return msgs
+    .map((m) => {
+      const isMe = m.userId === currentUser.id;
+      const roleLabel = m.userRole === "admin" ? "Admin/RT" : m.userRole === "petugas" ? "Petugas" : "Warga";
+      return `
+        <div class="chat-row ${isMe ? "me" : "other"}">
+          <div class="chat-bubble ${isMe ? "me" : "other"}">
+            ${
+              !isMe
+                ? `<div class="chat-sender">
+                    <span>${escapeHtml(m.userName || "Warga")}</span>
+                    <span class="chat-role-tag">${roleLabel}</span>
+                  </div>`
+                : ""
+            }
+            ${
+              m.imageDataUrl
+                ? `<img src="${m.imageDataUrl}" class="chat-img" alt="Foto chat" onclick="showPhotoModal('Foto dari ${escapeHtml(m.userName || "Warga")}', '${m.imageDataUrl}')" />`
+                : ""
+            }
+            ${m.text ? `<div class="chat-text">${escapeHtml(m.text)}</div>` : ""}
+            <div class="chat-time">${escapeHtml(m.createdAt || "")}</div>
+          </div>
+        </div>`;
+    })
+    .join("");
+}
+
+function renderChatPage(container) {
+  container.innerHTML = `
+    <div class="chat-wrapper">
+      <div class="chat-topbar">
+        <div>
+          <strong>Grup Chat Warga &amp; Petugas RT 05</strong>
+          <small>${state.users.length} anggota terdaftar • Tersinkron otomatis</small>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.35);" onclick="refreshCloudData(false)">Refresh</button>
+      </div>
+
+      <div id="chat-messages-box" class="chat-messages">
+        ${buildChatMessagesHtml()}
+      </div>
+
+      <div id="chat-attach-bar" class="chat-attach-bar hidden">
+        <div class="chat-attach-preview">
+          <img id="chat-attach-thumb" src="" alt="Preview" />
+          <span>Gambar siap dikirim</span>
+        </div>
+        <button type="button" id="chat-attach-cancel" class="btn btn-danger btn-sm">Batal</button>
+      </div>
+
+      <form id="chat-form" class="chat-composer">
+        <input type="file" id="chat-file-input" accept="image/*" class="hidden" />
+        <button type="button" id="chat-attach-btn" class="chat-attach-btn" title="Kirim Gambar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/>
+            <polyline points="21 15 16 10 5 21"/>
+          </svg>
+        </button>
+        <input type="text" id="chat-text-input" class="chat-input" placeholder="Ketik pesan atau kirim gambar..." autocomplete="off" />
+        <button type="submit" class="chat-send-btn">Kirim</button>
+      </form>
+    </div>
+  `;
+
+  const box = document.getElementById("chat-messages-box");
+  box.scrollTop = box.scrollHeight;
+
+  const fileInput = document.getElementById("chat-file-input");
+  const attachBar = document.getElementById("chat-attach-bar");
+  const attachThumb = document.getElementById("chat-attach-thumb");
+
+  if (pendingChatImage) {
+    attachThumb.src = pendingChatImage;
+    attachBar.classList.remove("hidden");
+  }
+
+  document.getElementById("chat-attach-btn").addEventListener("click", () => {
+    fileInput.click();
+  });
+
+  fileInput.addEventListener("change", () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+    readImageAsDataUrl(file, (dataUrl) => {
+      pendingChatImage = dataUrl;
+      attachThumb.src = dataUrl;
+      attachBar.classList.remove("hidden");
+    });
+  });
+
+  document.getElementById("chat-attach-cancel").addEventListener("click", () => {
+    pendingChatImage = "";
+    fileInput.value = "";
+    attachBar.classList.add("hidden");
+  });
+
+  document.getElementById("chat-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const input = document.getElementById("chat-text-input");
+    const text = input.value.trim();
+    if (!text && !pendingChatImage) return;
+
+    if (!Array.isArray(state.chatMessages)) state.chatMessages = [];
+    state.chatMessages.push({
+      id: "msg-" + Date.now(),
+      userId: currentUser.id,
+      userName: currentUser.name,
+      userRole: currentUser.role,
+      text,
+      imageDataUrl: pendingChatImage,
+      createdAt: nowString()
+    });
+
+    pendingChatImage = "";
+    fileInput.value = "";
+    input.value = "";
+    attachBar.classList.add("hidden");
+
+    saveState(state);
+    box.innerHTML = buildChatMessagesHtml();
+    box.scrollTop = box.scrollHeight;
+  });
+}
+
 async function refreshCloudData(silent = true) {
   const label = document.getElementById("cloud-sync-label");
   if (label && !silent) label.textContent = "Sync...";
@@ -1651,11 +1790,20 @@ async function refreshCloudData(silent = true) {
     if (currentUser) {
       const updated = getUserById(currentUser.id);
       if (updated) currentUser = updated;
-      const activeTag = document.activeElement ? document.activeElement.tagName : "";
-      const modalOpen = !document.getElementById("modal-overlay").classList.contains("hidden");
-      if (!silent || (!modalOpen && !["INPUT", "TEXTAREA", "SELECT"].includes(activeTag))) {
-        renderShell();
-        renderPage();
+      if (currentPage === "chat") {
+        const box = document.getElementById("chat-messages-box");
+        if (box) {
+          const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+          box.innerHTML = buildChatMessagesHtml();
+          if (atBottom) box.scrollTop = box.scrollHeight;
+        }
+      } else {
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        const modalOpen = !document.getElementById("modal-overlay").classList.contains("hidden");
+        if (!silent || (!modalOpen && !["INPUT", "TEXTAREA", "SELECT"].includes(activeTag))) {
+          renderShell();
+          renderPage();
+        }
       }
     }
     if (label) label.textContent = "Online";

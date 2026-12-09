@@ -277,6 +277,26 @@ const DEFAULT_DATA = {
       createdAt: "2026-12-01 09:00",
       author: "Admin / Ketua RT 05"
     }
+  ],
+  chatMessages: [
+    {
+      id: "msg-1",
+      userId: "u-admin",
+      userName: "Hendra Wijaya (Ketua RT 05)",
+      userRole: "admin",
+      text: "Selamat datang di Grup Chat Warga! Silakan berdiskusi, koordinasi pengangkutan, atau kirim foto kondisi lingkungan di sini.",
+      imageDataUrl: "",
+      createdAt: "2026-12-09 08:00"
+    },
+    {
+      id: "msg-2",
+      userId: "u-petugas1",
+      userName: "Agus Santoso",
+      userRole: "petugas",
+      text: "Pagi Bapak/Ibu, hari ini pengangkutan Blok A berjalan lancar sesuai jadwal.",
+      imageDataUrl: "",
+      createdAt: "2026-12-09 08:15"
+    }
   ]
 };
 
@@ -291,7 +311,8 @@ function normalizeState(raw) {
     collectionLogs: Array.isArray(raw.collectionLogs) ? raw.collectionLogs : [],
     payments: Array.isArray(raw.payments) ? raw.payments : [],
     complaints: Array.isArray(raw.complaints) ? raw.complaints : [],
-    announcements: Array.isArray(raw.announcements) ? raw.announcements : []
+    announcements: Array.isArray(raw.announcements) ? raw.announcements : [],
+    chatMessages: Array.isArray(raw.chatMessages) ? raw.chatMessages : base.chatMessages
   };
 }
 
