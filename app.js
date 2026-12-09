@@ -272,6 +272,74 @@ function renderShell() {
   const badgeEl = document.getElementById("notif-count");
   badgeEl.textContent = notifCount;
   badgeEl.classList.toggle("hidden", notifCount === 0);
+
+  renderMobileBottomNav(menu);
+}
+
+function getNavIconSvg(id) {
+  const icons = {
+    dashboard: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
+    users: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+    schedules: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+    collections: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`,
+    payments: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>`,
+    complaints: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
+    announcements: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`,
+    menu: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>`
+  };
+  return icons[id] || icons.dashboard;
+}
+
+function renderMobileBottomNav(menu) {
+  const mbNav = document.getElementById("mobile-bottom-nav");
+  if (!mbNav) return;
+
+  const shortLabels = {
+    dashboard: "Beranda",
+    users: "Warga",
+    schedules: "Jadwal",
+    collections: currentUser.role === "petugas" ? "Catat" : "Pantau",
+    payments: "Bayar",
+    complaints: "Aduan",
+    announcements: "Info",
+    profile: "Profil"
+  };
+
+  let quickIds = [];
+  if (currentUser.role === "admin") quickIds = ["dashboard", "users", "collections", "payments"];
+  else if (currentUser.role === "petugas") quickIds = ["dashboard", "collections", "schedules", "announcements"];
+  else quickIds = ["dashboard", "schedules", "payments", "complaints"];
+
+  const items = quickIds
+    .map((id) => menu.find((m) => m.id === id))
+    .filter(Boolean);
+
+  mbNav.innerHTML =
+    items
+      .map(
+        (item) => `
+        <button type="button" class="mb-nav-btn ${currentPage === item.id ? "active" : ""}" data-mb-page="${item.id}">
+          ${getNavIconSvg(item.id)}
+          <span class="mb-label">${shortLabels[item.id] || item.label}</span>
+          ${item.badge ? `<span class="mb-badge">${item.badge}</span>` : ""}
+        </button>`
+      )
+      .join("") +
+    `<button type="button" class="mb-nav-btn" id="mb-menu-more">
+      ${getNavIconSvg("menu")}
+      <span class="mb-label">Menu</span>
+    </button>`;
+
+  mbNav.querySelectorAll("[data-mb-page]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      navigateTo(btn.dataset.mbPage);
+    });
+  });
+
+  document.getElementById("mb-menu-more").addEventListener("click", () => {
+    document.getElementById("sidebar").classList.add("open");
+    document.getElementById("sidebar-backdrop").classList.remove("hidden");
+  });
 }
 
 function closeMobileSidebar() {
