@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WargaBersih — Sistem Pengangkutan Sampah Warga</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- AUTH VIEW -->
+  <div id="auth-view" class="auth-wrapper">
+    <div class="auth-container">
+      <div class="auth-brand">
+        <div class="brand-logo">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+            <line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>
+          </svg>
+        </div>
+        <div>
+          <h1>WargaBersih</h1>
+          <p>Sistem Pengelolaan &amp; Pengangkutan Sampah Lingkungan RT</p>
+        </div>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" data-auth-tab="login">Masuk</button>
+          <button type="button" class="auth-tab" data-auth-tab="register">Daftar Akun</button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <form id="login-form" class="auth-form">
+          <div class="form-group">
+            <label for="login-username">Username / No. HP</label>
+            <input type="text" id="login-username" placeholder="Contoh: admin, petugas1, atau budi" required />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Kata Sandi</label>
+            <input type="password" id="login-password" placeholder="Masukkan kata sandi" required />
+          </div>
+          <div id="login-error" class="form-error hidden"></div>
+          <button type="submit" class="btn btn-primary btn-full">Masuk ke Sistem</button>
+
+          <div class="demo-box">
+            <div class="demo-header">
+              <span>Login Cepat (Mode Demo)</span>
+              <button type="button" id="reset-demo-btn" class="btn-link" title="Kembalikan data awal">Reset Data</button>
+            </div>
+            <div class="demo-buttons">
+              <button type="button" class="btn-demo" data-demo-user="admin">
+                <strong>Admin / RT</strong>
+                <small>Kelola semua data</small>
+              </button>
+              <button type="button" class="btn-demo" data-demo-user="petugas1">
+                <strong>Petugas</strong>
+                <small>Catat &amp; foto bukti</small>
+              </button>
+              <button type="button" class="btn-demo" data-demo-user="warga1">
+                <strong>Warga</strong>
+                <small>Jadwal, bayar &amp; aduan</small>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- REGISTER FORM -->
+        <form id="register-form" class="auth-form hidden">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reg-role">Daftar Sebagai</label>
+              <select id="reg-role" required>
+                <option value="warga">Warga</option>
+                <option value="petugas">Petugas Pengangkut</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="reg-username">Username</label>
+              <input type="text" id="reg-username" placeholder="Tanpa spasi" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reg-name">Nama Lengkap</label>
+              <input type="text" id="reg-name" placeholder="Nama sesuai KTP" required />
+            </div>
+            <div class="form-group">
+              <label for="reg-phone">Nomor HP / WA</label>
+              <input type="tel" id="reg-phone" placeholder="0812xxxxxxxx" required />
+            </div>
+          </div>
+          <div id="reg-warga-fields">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="reg-kk">Nomor Induk KK</label>
+                <input type="text" id="reg-kk" placeholder="16 digit No. KK" />
+              </div>
+              <div class="form-group">
+                <label for="reg-family-role">Status Keluarga</label>
+                <select id="reg-family-role">
+                  <option value="Kepala Keluarga">Kepala Keluarga</option>
+                  <option value="Perwakilan Keluarga">Perwakilan Keluarga</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="reg-blok">Blok Rumah</label>
+                <select id="reg-blok">
+                  <option value="Blok A">Blok A</option>
+                  <option value="Blok B">Blok B</option>
+                  <option value="Blok C">Blok C</option>
+                  <option value="Blok D">Blok D</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="reg-house">Nomor Rumah</label>
+                <input type="text" id="reg-house" placeholder="Contoh: 12" />
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Kata Sandi</label>
+            <input type="password" id="reg-password" placeholder="Minimal 4 karakter" required />
+          </div>
+          <div id="register-error" class="form-error hidden"></div>
+          <button type="submit" class="btn btn-primary btn-full">Buat Akun</button>
+        </form>
+      </div>
+      <p class="auth-footer">Data tersimpan otomatis di browser (LocalStorage) — siap diakses via GitHub Pages tanpa server.</p>
+    </div>
+  </div>
+
+  <!-- APP SHELL -->
+  <div id="app-view" class="app-shell hidden">
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-mini">
+          <div class="brand-logo-sm">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+            </svg>
+          </div>
+          <div>
+            <strong>WargaBersih</strong>
+            <span id="sidebar-role-badge" class="role-pill">Warga</span>
+          </div>
+        </div>
+        <button type="button" id="close-sidebar-btn" class="icon-btn mobile-only" aria-label="Tutup menu">&times;</button>
+      </div>
+
+      <nav id="sidebar-nav" class="sidebar-nav"></nav>
+
+      <div class="sidebar-footer">
+        <div class="user-card-mini">
+          <div id="user-avatar" class="avatar">W</div>
+          <div class="user-meta">
+            <strong id="user-display-name">Nama Pengguna</strong>
+            <small id="user-display-sub">Blok A - No. 1</small>
+          </div>
+        </div>
+        <button type="button" id="logout-btn" class="btn btn-outline btn-full btn-sm">Keluar</button>
+      </div>
+    </aside>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="open-sidebar-btn" class="icon-btn mobile-only" aria-label="Buka menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <div>
+            <h2 id="page-title">Beranda</h2>
+            <p id="page-subtitle" class="topbar-sub">Ringkasan informasi pengangkutan sampah</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button type="button" id="notif-bell-btn" class="notif-btn" title="Notifikasi">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span id="notif-count" class="notif-badge hidden">0</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="main-content" class="main-content"></main>
+    </div>
+  </div>
+
+  <!-- MODAL CONTAINER -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Judul Modal</h3>
+        <button type="button" id="modal-close-btn" class="icon-btn">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
